@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "bentrah.hamme.projet"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "bentrah.hamme.projet"
