@@ -1,0 +1,26 @@
+package com.example.projetmobile.data.room
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+
+@Dao
+interface AnimauxDAO {
+
+    @Insert
+    suspend fun addNewAnimal(animal: Animaux) : Long
+
+    @Query("SELECT * FROM Animaux")
+    suspend fun getAnimaux() : List<Animaux>
+
+    @Query("SELECT * FROM Animaux WHERE idAnimal = :id OR prenom = :prenom")
+    suspend fun getAnimal(prenom : String?, id : Int?) : Animaux
+
+    @Update
+    suspend fun updateAnimal(animal : Animaux)
+
+    @Query("DELETE FROM Animaux WHERE idAnimal = :id")
+    suspend fun suppAnimal(id : Int)
+
+}
