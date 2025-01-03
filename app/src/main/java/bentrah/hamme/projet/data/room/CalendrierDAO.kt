@@ -15,7 +15,7 @@ interface CalendrierDAO {
     suspend fun addEvent(event : Calendrier)
 
     @Query("SELECT * FROM Calendrier WHERE animal = :idAnimal")
-    suspend fun getCalendar(idAnimal : Int)
+    suspend fun  getCalendar(idAnimal: Int): List<Calendrier>
 
     @Update
     suspend fun updateActivite(event : Calendrier)

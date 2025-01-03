@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database(entities = [Activite::class, Calendrier::class], version = 5)
+@Database(entities = [Activite::class, Calendrier::class, Animaux::class, Bestiaire::class], version = 5)
 abstract class CalendrierDB : RoomDatabase() {
     abstract fun calendrierDAO() : CalendrierDAO
 
