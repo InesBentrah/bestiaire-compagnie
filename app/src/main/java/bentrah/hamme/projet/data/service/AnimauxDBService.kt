@@ -1,6 +1,7 @@
 package bentrah.hamme.projet.data.service
 
 import android.app.Application
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,20 +9,30 @@ import bentrah.hamme.projet.data.room.Animaux
 import bentrah.hamme.projet.data.room.AnimauxDB
 import bentrah.hamme.projet.data.room.Bestiaire
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import java.io.File
 
 class AnimauxDBService(application: Application) : AndroidViewModel(application) {
     private val dao by lazy { AnimauxDB.getDB(application).animauxDAO() }
     var erreur = mutableStateOf(0)
-    var animaux = mutableStateOf<List<Animaux>>(emptyList())
+    var animaux =  dao.getAnimaux()
     var especes = mutableStateOf<List<String>>(emptyList())
     var animalDetail = mutableStateOf<Animaux?>(null)
 
     // Ajouter un animal à la base de données
-    fun ajouterAnimal(e: String, n: String, f: String) {
+    fun ajouterAnimal(e: String, n: String, f: Int?) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (-1L == dao.addNewAnimal(Animaux(espece = e, prenom = n, photo = f))) erreur.value = 1
-            else erreur.value = 2
+            try {
+                Log.d("ajouterAnimal", "Espèce: $e, Prénom: $n, PhotoId: $f")
+                val animal = Animaux(espece = e, prenom = n, photo = f)
+                dao.addNewAnimal(animal)
+                Log.d("ajouterAnimal", "Animal ajouté avec succès")
+                erreur.value = 2
+            } catch (e: Exception) {
+                Log.e("ajouterAnimal", "Erreur lors de l'ajout de l'animal", e)
+                erreur.value = 1
+            }
         }
     }
 
@@ -37,6 +48,7 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
         }
     }
 
+
     // Renvoie la liste de toutes les especes presente dans la abse de données
     fun getEspeces(){
         viewModelScope.launch(Dispatchers.IO) {
@@ -51,7 +63,7 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
     }
 
     // Récupérer tous les animaux possèdés
-    fun getAllAnimaux() {
+    /*fun getAllAnimaux() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val result = dao.getAnimaux()
@@ -61,7 +73,7 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
                 erreur.value = 1
             }
         }
-    }
+    }*/
 
     // Récupérer un animal par prénom ou ID
     fun getAnimal(prenom: String?, id: Int?) {
@@ -75,7 +87,6 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
             }
         }
     }
-
     // Supprimer un animal par ID
     fun supprimerAnimal(id: Int) {
         viewModelScope.launch(Dispatchers.IO) {

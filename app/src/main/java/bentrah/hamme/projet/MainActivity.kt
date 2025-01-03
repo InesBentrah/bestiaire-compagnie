@@ -4,9 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.material3.NavigationBar
@@ -32,7 +37,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import bentrah.hamme.projet.data.service.AnimauxDBService
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,6 +92,7 @@ fun bottomBar(navController: NavHostController) = NavigationBar {
     )
 }
 
+@AndroidEntryPoint
 @Composable
 fun AppliPortrait(){
     val snackbarHostState = remember { SnackbarHostState() }
@@ -96,6 +112,8 @@ fun AppliPortrait(){
     }
 }
 
+annotation class AndroidEntryPoint
+
 @Composable
 fun AppliPaysage(){
     val snackbarHostState = remember { SnackbarHostState() }
@@ -112,7 +130,38 @@ fun AppliPaysage(){
 
 @Composable
 // Affichage de la liste des animaux + bouton d'ajout pour un nouvel animal
-fun EcranAcceuil(modifier: Modifier = Modifier) {
+fun EcranAcceuil(model: AnimauxDBService= viewModel(), modifier: Modifier = Modifier) {
+
+    val animaux by model.animaux.collectAsState(initial = emptyList())
+    val erreur=model.erreur.value
+    Column(modifier = modifier.padding(16.dp)) {
+        Text("Liste des animaux", style = MaterialTheme.typography.titleLarge)
+        LazyColumn {
+            items(animaux) { animal ->
+                Text(
+                    text = "${animal.prenom} (${animal.espece})",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+                IconButton(onClick = {
+                    model.supprimerAnimal(animal.idAnimal)
+                }) {
+                    Icon(Icons.Default.Delete, contentDescription = "Supprimer")
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = {
+            model.ajouterAnimal("Chat", "Mimi", R.drawable.mimi)
+        }) {
+            Text("Ajouter un nouvel animal")
+        }
+
+        when (erreur) {
+            1 -> Text("Erreur lors de l'ajout de l'animal", color = Color.Red)
+            2 -> Text("Animal ajouté avec succès", color = Color.Green)
+        }
+    }
 
 }
 

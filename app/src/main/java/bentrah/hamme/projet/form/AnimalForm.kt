@@ -54,9 +54,9 @@ class AnimalForm {
         }
     }
 
-    @Composable
+    //@Composable
     // Affichage de la fiche d'un animal (avec possibilité de supprimer l'animal) -> voir pour la modification
-    fun FicheAnimal(animal: Animaux, modifier: Modifier = Modifier, service: AnimauxDBService, onClose: () -> Unit) {
+    /*fun FicheAnimal(animal: Animaux, modifier: Modifier = Modifier, service: AnimauxDBService, onClose: () -> Unit) {
         Column(modifier = modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val bitmap = remember { BitmapFactory.decodeFile(animal.photo) }
             Image(
@@ -88,5 +88,5 @@ class AnimalForm {
 
             Button(onClick = onClose) { Text("Retour à la liste") }
         }
-    }
+    }*/
 }

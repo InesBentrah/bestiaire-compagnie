@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AnimauxDAO {
@@ -12,7 +13,7 @@ interface AnimauxDAO {
     suspend fun addNewAnimal(animal: Animaux) : Long
 
     @Query("SELECT * FROM Animaux")
-    suspend fun getAnimaux() : List<Animaux>
+    fun getAnimaux() : Flow<List<Animaux>>
 
     @Query("SELECT * FROM Animaux WHERE idAnimal = :id OR prenom = :prenom")
     suspend fun getAnimal(prenom : String? = null, id : Int? = null) : Animaux?
