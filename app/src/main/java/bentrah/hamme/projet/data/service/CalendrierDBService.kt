@@ -1,12 +1,12 @@
-package com.example.projetmobile.data.service
+package bentrah.hamme.projet.data.service
 
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetmobile.data.room.Activite
-import com.example.projetmobile.data.room.Calendrier
-import com.example.projetmobile.data.room.CalendrierDB
+import bentrah.hamme.projet.data.room.Activite
+import bentrah.hamme.projet.data.room.Calendrier
+import bentrah.hamme.projet.data.room.CalendrierDB
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
@@ -16,7 +16,7 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
     var erreur = mutableStateOf(0)
     var calendrier = mutableStateOf<List<Calendrier>>(emptyList())
 
-    // Ajouter une nouvelle activité
+    // Ajouter une nouvelle activité dans la abse de données
     fun ajouterActivite(t: String) {
         viewModelScope.launch(Dispatchers.IO) {
             if (-1L == dao.addActivite(Activite(titre = t))) erreur.value = 1
@@ -25,7 +25,7 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
     }
 
     // Ajouter un événement
-    fun ajouterEvenement(a: String, f: String, t: TimeMark, animal: Int) {
+    fun ajouterEvenement(a: String, f: String, t: String, animal: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val event = Calendrier(
@@ -47,7 +47,7 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val result = dao.getCalendar(idAnimal)
-                calendrier.value = result as List<Calendrier> // Cast car Room retourne parfois une liste non typée
+                calendrier.value = result as List<Calendrier>
                 erreur.value = 2
             } catch (e: Exception) {
                 erreur.value = 1

@@ -1,4 +1,4 @@
-package com.example.projetmobile.data.room
+package bentrah.hamme.projet.data.room
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -15,7 +15,7 @@ import kotlin.time.TimeMark
         ),
         ForeignKey(
             entity = Animaux::class,
-            parentColumns = ["idAnimal"],
+            parentColumns = ["prenom"],
             childColumns = ["animal"],
             onDelete = ForeignKey.CASCADE
         )
@@ -25,6 +25,6 @@ data class Calendrier(
     @PrimaryKey (autoGenerate = true) val idEvent : Int = 0,
     val activite : String, // clé étranger de la table Activite
     val freq : String, // sera parmi ces trois choix [QUOTIDEN, HEBDOMADAIRE, UNIQUE]
-    val time : TimeMark,
-    val animal : Int // clé étranger de la table Animaux
+    val time : String,
+    val animal : String // clé étranger de la table Animaux
 )

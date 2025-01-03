@@ -1,4 +1,4 @@
-package com.example.projetmobile.data.room
+package bentrah.hamme.projet.data.room
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -15,12 +15,15 @@ interface AnimauxDAO {
     suspend fun getAnimaux() : List<Animaux>
 
     @Query("SELECT * FROM Animaux WHERE idAnimal = :id OR prenom = :prenom")
-    suspend fun getAnimal(prenom : String?, id : Int?) : Animaux
+    suspend fun getAnimal(prenom : String? = null, id : Int? = null) : Animaux?
 
     @Update
     suspend fun updateAnimal(animal : Animaux)
 
     @Query("DELETE FROM Animaux WHERE idAnimal = :id")
     suspend fun suppAnimal(id : Int)
+
+    @Query("SELECT espece FROM Bestiaire")
+    suspend fun getAllEspeces() : List<String>
 
 }

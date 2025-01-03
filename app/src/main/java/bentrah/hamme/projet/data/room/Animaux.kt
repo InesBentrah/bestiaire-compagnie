@@ -1,9 +1,10 @@
-package com.example.projetmobile.data.room
+package bentrah.hamme.projet.data.room
 
 import android.graphics.Bitmap
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.ForeignKey
+import bentrah.hamme.projet.data.room.Bestiaire
 
 @Entity(
     indices = [
@@ -22,5 +23,5 @@ data class Animaux(
     @PrimaryKey (autoGenerate = true) val idAnimal : Int = 0,
     val espece : String,
     val prenom : String,
-    val photo : Bitmap? // mettre @Ignore ???
+    val photo : String?
 )

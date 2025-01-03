@@ -1,9 +1,10 @@
-package com.example.projetmobile.data.room
+package bentrah.hamme.projet.data.room
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import bentrah.hamme.projet.data.room.Bestiaire
 
 @Database(entities = [Animaux::class, Bestiaire::class], version = 5)
 abstract class AnimauxDB : RoomDatabase() {

@@ -1,9 +1,10 @@
-package com.example.projetmobile.data.room
+package bentrah.hamme.projet.data.room
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 
 @Database(entities = [Activite::class, Calendrier::class], version = 5)
 abstract class CalendrierDB : RoomDatabase() {

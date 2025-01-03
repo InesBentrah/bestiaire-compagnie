@@ -1,4 +1,4 @@
-package com.example.projetmobile.data.room
+package bentrah.hamme.projet.data.room
 
 import androidx.room.Entity
 import androidx.room.Index
