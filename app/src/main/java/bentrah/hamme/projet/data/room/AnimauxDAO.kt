@@ -16,7 +16,7 @@ interface AnimauxDAO {
     fun getAnimaux() : Flow<List<Animaux>>
 
     @Query("SELECT * FROM Animaux WHERE idAnimal = :id OR prenom = :prenom")
-    suspend fun getAnimal(prenom : String? = null, id : Int? = null) : Animaux?
+    fun getAnimal(prenom : String? = null, id : Int? = null) : Animaux?
 
     @Update
     suspend fun updateAnimal(animal : Animaux)

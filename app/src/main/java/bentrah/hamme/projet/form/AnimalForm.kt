@@ -20,11 +20,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.imageResource
@@ -35,58 +37,66 @@ import bentrah.hamme.projet.data.service.AnimauxDBService
 import java.io.File
 import java.io.FileOutputStream
 
-class AnimalForm {
+@Composable
+fun AnimalForm(onSubmit: (String, String, Int?) -> Unit, modifier: Modifier = Modifier) {
+    /*
+    var espece by remember { mutableStateOf("") }
+    var prenom by remember { mutableStateOf("") }
+    var photo by remember { mutableStateOf<Int?>(null) }
+    var showError by remember { mutableStateOf(false) }
 
-    // Fonction qui donne le chemin absolue vers l'image séléctionnée
-    fun photoAnimalToDB(context : Context, p : Uri, fic : String) : String? {
-        val file = File(context.filesDir, fic)
-        return try {
-            context.contentResolver.openInputStream(p)?.use {
-                inputStream -> FileOutputStream(file).use {
-                    outputStream -> inputStream.copyTo(outputStream)
-                }
-            }
+    Column(
+        modifier = modifier
+            .padding(16.dp)
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Champ pour l'espèce
+        OutlinedTextField(
+            value = espece,
+            onValueChange = { espece = it },
+            label = { Text("Espèce") },
+            isError = showError && espece.isEmpty(),
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            file.absolutePath
-        } catch(e : Exception){
-            e.printStackTrace()
-            null
+        // Champ pour le prénom
+        OutlinedTextField(
+            value = prenom,
+            onValueChange = { prenom = it },
+            label = { Text("Prénom") },
+            isError = showError && prenom.isEmpty(),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Placeholder pour une sélection de photo
+        Button(onClick = {
+            // Simuler une photo (ou intégrer un vrai sélecteur)
+            photo = R.drawable.placeholder_image // Remplacez par une logique réelle
+        }) {
+            Text("Ajouter une photo")
         }
-    }
 
-    //@Composable
-    // Affichage de la fiche d'un animal (avec possibilité de supprimer l'animal) -> voir pour la modification
-    /*fun FicheAnimal(animal: Animaux, modifier: Modifier = Modifier, service: AnimauxDBService, onClose: () -> Unit) {
-        Column(modifier = modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            val bitmap = remember { BitmapFactory.decodeFile(animal.photo) }
-            Image(
-                bitmap = bitmap?.asImageBitmap() ?: ImageBitmap.imageResource(id = R.drawable.defaut),
-                contentDescription = animal.prenom,
-                modifier = Modifier.size(128.dp).padding(bottom = 16.dp)
-            )
+        // Texte pour afficher l'état de la photo
+        Text(text = if (photo != null) "Photo ajoutée" else "Aucune photo")
 
-            Text(text = animal.prenom, style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(text = "Espèce : ${animal.espece}", style = MaterialTheme.typography.bodyLarge)
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Button(onClick = { service.updateAnimal(animal) }) {
-                    Icon(Icons.Default.Edit, contentDescription = "Modifier")
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Modifier")
+        // Bouton pour soumettre
+        Button(
+            onClick = {
+                if (espece.isNotEmpty() && prenom.isNotEmpty()) {
+                    onSubmit(espece, prenom, photo)
+                } else {
+                    showError = true
                 }
-                Button(onClick = { service.supprimerAnimal(animal.idAnimal) }, colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Supprimer")
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Supprimer")
-                }
-            }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Ajouter l'animal")
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(onClick = onClose) { Text("Retour à la liste") }
+        // Affiche un message d'erreur si les champs sont vides
+        if (showError) {
+            Text("Veuillez remplir tous les champs obligatoires", color = Color.Red)
         }
     }*/
 }

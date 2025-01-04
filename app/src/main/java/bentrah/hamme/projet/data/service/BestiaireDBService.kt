@@ -1,6 +1,7 @@
 package bentrah.hamme.projet.data.service
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import bentrah.hamme.projet.data.room.Bestiaire
@@ -29,6 +30,18 @@ class BestiaireDBService(application: Application) : AndroidViewModel(applicatio
             }
         }
     }
+    fun getEspeces(): List<Bestiaire> {
+        var especesList = emptyList<Bestiaire>()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val espece = dao.getAllEspeces() // Récupère toutes les espèces depuis le DAO
+                especesList = espece
+            } catch (e: Exception) {
+                Log.e("getEspeces", "Erreur lors de la récupération des espèces", e)
+            }
+        }
+        return especesList
+    }
 
     // Récupérer toutes les espèces
     private fun rafraichirEspeces() {
@@ -38,6 +51,17 @@ class BestiaireDBService(application: Application) : AndroidViewModel(applicatio
                 _especes.value = result
             } catch (e: Exception) {
                 e.printStackTrace()
+            }
+        }
+    }
+    fun verifierEtAjouterEspece(espece: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val especesExistantes = dao.getAllEspeces().map { it.espece }
+            if (!especesExistantes.contains(espece)) {
+                dao.addEspece(Bestiaire(espece = espece))
+                Log.d("Bestiaire", "Espèce ajoutée : $espece")
+            } else {
+                Log.d("Bestiaire", "Espèce déjà existante : $espece")
             }
         }
     }

@@ -8,13 +8,15 @@ import bentrah.hamme.projet.data.room.Activite
 import bentrah.hamme.projet.data.room.Calendrier
 import bentrah.hamme.projet.data.room.CalendrierDB
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
 
 class CalendrierDBService(application: Application) : AndroidViewModel(application) {
     private val dao by lazy { CalendrierDB.getDB(application).calendrierDAO() }
     var erreur = mutableStateOf(0)
-    var calendrier = mutableStateOf<List<Calendrier>>(emptyList())
+    var calendrier = dao.getAllCanlendar()
 
     // Ajouter une nouvelle activité dans la abse de données
     fun ajouterActivite(t: String) {
@@ -47,7 +49,7 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val result = dao.getCalendar(idAnimal)
-                calendrier.value = result as List<Calendrier>
+                calendrier = result
                 erreur.value = 2
             } catch (e: Exception) {
                 erreur.value = 1

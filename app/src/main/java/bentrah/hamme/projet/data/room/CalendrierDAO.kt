@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CalendrierDAO {
@@ -14,8 +15,11 @@ interface CalendrierDAO {
     @Insert
     suspend fun addEvent(event : Calendrier)
 
+    @Query("SELECT * FROM Calendrier")
+    fun getAllCanlendar() : Flow<List<Calendrier>>
+
     @Query("SELECT * FROM Calendrier WHERE animal = :idAnimal")
-    suspend fun  getCalendar(idAnimal: Int): List<Calendrier>
+    fun  getCalendar(idAnimal: Int): Flow<List<Calendrier>>
 
     @Update
     suspend fun updateActivite(event : Calendrier)

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import bentrah.hamme.projet.data.room.Animaux
 import bentrah.hamme.projet.data.room.AnimauxDB
 import bentrah.hamme.projet.data.room.Bestiaire
+import bentrah.hamme.projet.data.room.BestiaireDB
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -15,23 +16,30 @@ import java.io.File
 
 class AnimauxDBService(application: Application) : AndroidViewModel(application) {
     private val dao by lazy { AnimauxDB.getDB(application).animauxDAO() }
+    private val bestiaireDAO by lazy { BestiaireDB.getDB(application).bestiaireDAO() } // Ajout BestiaireDAO
     var erreur = mutableStateOf(0)
     var animaux =  dao.getAnimaux()
     var especes = mutableStateOf<List<String>>(emptyList())
     var animalDetail = mutableStateOf<Animaux?>(null)
 
     // Ajouter un animal à la base de données
-    fun ajouterAnimal(e: String, n: String, f: Int?) {
+    fun ajouterAnimal(espece: String, prenom: String, photo: Int?) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                Log.d("ajouterAnimal", "Espèce: $e, Prénom: $n, PhotoId: $f")
-                val animal = Animaux(espece = e, prenom = n, photo = f)
-                dao.addNewAnimal(animal)
-                Log.d("ajouterAnimal", "Animal ajouté avec succès")
-                erreur.value = 2
+                // Récupérer toutes les espèces existantes
+                val especesExistantes = bestiaireDAO.getAllEspeces().map { it.espece }
+
+                // Vérifier si l'espèce existe
+                if (especesExistantes.contains(espece)) {
+                    Log.d("Animaux", "Espèce trouvé : $espece")
+                    val animal = Animaux(espece = espece, prenom = prenom, photo = photo)
+                    dao.addNewAnimal(animal)
+                    Log.d("Animaux", "Animal ajouté : $animal")
+                } else {
+                    Log.e("Animaux", "Espèce $espece introuvable dans Bestiaire")
+                }
             } catch (e: Exception) {
-                Log.e("ajouterAnimal", "Erreur lors de l'ajout de l'animal", e)
-                erreur.value = 1
+                Log.e("Animaux", "Erreur lors de l'ajout de l'animal", e)
             }
         }
     }

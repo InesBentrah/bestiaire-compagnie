@@ -13,14 +13,7 @@ import bentrah.hamme.projet.data.room.Bestiaire
         Index(value = ["prenom"], unique = true), // Index unique pour "prenom"
         Index(value = ["espece"]) // Index pour "espece" en tant que clé étrangère
     ],
-    foreignKeys = [
-        ForeignKey(
-            entity = Bestiaire::class,
-            parentColumns = ["espece"],
-            childColumns = ["espece"],
-            onDelete = ForeignKey.CASCADE // Même s'il y a peut de chance qu'on supprime une espèce du bestiaire
-        )
-    ]
+
 )
 data class Animaux(
     @PrimaryKey (autoGenerate = true) val idAnimal : Int = 0,
