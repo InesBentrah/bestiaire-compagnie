@@ -5,10 +5,13 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import bentrah.hamme.projet.R
 import bentrah.hamme.projet.data.room.Animaux
 import bentrah.hamme.projet.data.room.AnimauxDB
 import bentrah.hamme.projet.data.room.Bestiaire
 import bentrah.hamme.projet.data.room.BestiaireDB
+import bentrah.hamme.projet.data.room.Calendrier
+import bentrah.hamme.projet.data.room.CalendrierDB
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -17,6 +20,7 @@ import java.io.File
 class AnimauxDBService(application: Application) : AndroidViewModel(application) {
     private val dao by lazy { AnimauxDB.getDB(application).animauxDAO() }
     private val bestiaireDAO by lazy { BestiaireDB.getDB(application).bestiaireDAO() } // Ajout BestiaireDAO
+    private val calendrierDAO by lazy { CalendrierDB.getDB(application).calendrierDAO() }
     var erreur = mutableStateOf(0)
     var animaux =  dao.getAnimaux()
     var especes = mutableStateOf<List<String>>(emptyList())
@@ -24,16 +28,21 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
 
     // Ajouter un animal à la base de données
     fun ajouterAnimal(espece: String, prenom: String, photo: Int?) {
+        val validPhoto = photo ?: R.drawable.animaux
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Récupérer toutes les espèces existantes
                 val especesExistantes = bestiaireDAO.getAllEspeces().map { it.espece }
-
+                val existingAnimal = dao.getAnimalByPrenom(prenom)
                 // Vérifier si l'espèce existe
-                if (especesExistantes.contains(espece)) {
+                if (especesExistantes.contains(espece) && existingAnimal == null) {
                     Log.d("Animaux", "Espèce trouvé : $espece")
-                    val animal = Animaux(espece = espece, prenom = prenom, photo = photo)
+                    val animal = Animaux(espece = espece, prenom = prenom, photo = validPhoto)
                     dao.addNewAnimal(animal)
+                    calendrierDAO.addEvent(Calendrier(0,"donner a manger","QUOTIDIEN","12::00",prenom))
+                    if(espece=="Chien"){
+                        calendrierDAO.addEvent(Calendrier(0,"promener","QUOTIDIEN","12::00",prenom))
+                    }
                     Log.d("Animaux", "Animal ajouté : $animal")
                 } else {
                     Log.e("Animaux", "Espèce $espece introuvable dans Bestiaire")
@@ -106,4 +115,16 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
             }
         }
     }
+
+    fun suppAllAnimaux() {
+        viewModelScope.launch(Dispatchers.IO){
+            try {
+                dao.suppAllAnimaux()
+                erreur.value = 2
+            } catch (e : Exception){
+                erreur.value = 1
+            }
+        }
+    }
+
 }

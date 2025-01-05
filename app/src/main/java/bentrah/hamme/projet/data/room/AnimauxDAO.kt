@@ -2,6 +2,7 @@ package bentrah.hamme.projet.data.room
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -9,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface AnimauxDAO {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addNewAnimal(animal: Animaux) : Long
 
     @Query("SELECT * FROM Animaux")
@@ -17,6 +18,9 @@ interface AnimauxDAO {
 
     @Query("SELECT * FROM Animaux WHERE idAnimal = :id OR prenom = :prenom")
     fun getAnimal(prenom : String? = null, id : Int? = null) : Animaux?
+
+    @Query("SELECT * FROM Animaux WHERE prenom = :prenom LIMIT 1")
+    suspend fun getAnimalByPrenom(prenom: String): Animaux?
 
     @Update
     suspend fun updateAnimal(animal : Animaux)
@@ -26,5 +30,9 @@ interface AnimauxDAO {
 
     @Query("SELECT espece FROM Bestiaire")
     suspend fun getAllEspeces() : List<String>
+
+    @Query("DELETE FROM Animaux WHERE idAnimal > 0")
+    suspend fun suppAllAnimaux()
+
 
 }

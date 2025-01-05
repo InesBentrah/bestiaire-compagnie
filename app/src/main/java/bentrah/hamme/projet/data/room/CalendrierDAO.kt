@@ -18,13 +18,20 @@ interface CalendrierDAO {
     @Query("SELECT * FROM Calendrier")
     fun getAllCanlendar() : Flow<List<Calendrier>>
 
-    @Query("SELECT * FROM Calendrier WHERE animal = :idAnimal")
-    fun  getCalendar(idAnimal: Int): Flow<List<Calendrier>>
+    @Query("SELECT * FROM Calendrier WHERE idEvent = :id")
+    suspend fun getActivite(id : Int) : Calendrier?
+
+
+    @Query("SELECT * FROM Calendrier WHERE animal = :prenom")
+    fun  getCalendar(prenom : String): List<Calendrier>
 
     @Update
     suspend fun updateActivite(event : Calendrier)
 
     @Query("DELETE FROM Calendrier WHERE idEvent = :id")
     suspend fun suppActivite(id : Int)
+
+    @Query("DELETE FROM Calendrier WHERE idEvent > 0")
+    suspend fun suppAllActivity()
 
 }

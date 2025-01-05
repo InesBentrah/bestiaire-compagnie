@@ -10,20 +10,6 @@ import kotlin.time.TimeMark
     indices = [
         androidx.room.Index(value = ["activite"]), // Index pour activite
         androidx.room.Index(value = ["animal"]) // Index pour animal
-    ],
-    foreignKeys = [
-        ForeignKey(
-            entity = Activite::class,
-            parentColumns = ["titre"],
-            childColumns = ["activite"],
-            onDelete = ForeignKey.CASCADE
-        ),
-        ForeignKey(
-            entity = Animaux::class,
-            parentColumns = ["prenom"],
-            childColumns = ["animal"],
-            onDelete = ForeignKey.CASCADE
-        )
     ]
 )
 data class Calendrier(
