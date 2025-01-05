@@ -3,13 +3,16 @@ package bentrah.hamme.projet.ui.theme
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import bentrah.hamme.projet.ui.theme.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -38,6 +41,7 @@ fun ProjetTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
+    fontSize : TextUnit = 16.sp,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -50,9 +54,21 @@ fun ProjetTheme(
         else -> LightColorScheme
     }
 
+    val typography = Typography(
+        bodyLarge = TextStyle(fontSize = fontSize),
+        bodyMedium = TextStyle(fontSize = fontSize),
+        bodySmall = TextStyle(fontSize = fontSize),
+        titleLarge = TextStyle(fontSize = fontSize),
+        titleMedium = TextStyle(fontSize = fontSize),
+        titleSmall = TextStyle(fontSize = fontSize),
+        labelLarge = TextStyle(fontSize = fontSize),
+        labelMedium = TextStyle(fontSize = fontSize),
+        labelSmall = TextStyle(fontSize = fontSize),
+    )
+
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = typography,
         content = content
     )
 }

@@ -9,12 +9,14 @@ import bentrah.hamme.projet.data.room.Calendrier
 import bentrah.hamme.projet.data.room.CalendrierDB
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlin.time.TimeMark
 
 class CalendrierDBService(application: Application) : AndroidViewModel(application) {
     private val dao by lazy { CalendrierDB.getDB(application).calendrierDAO() }
     var erreur = mutableStateOf(0)
-    var calendrier = mutableStateOf<List<Calendrier>>(emptyList())
+    var calendrier = dao.getCalendar()
+    var activites = mutableStateOf<List<Activite>>(emptyList())
+    var activiteDetail = mutableStateOf<Calendrier?>(null)
+
 
     // Ajouter une nouvelle activité dans la abse de données
     fun ajouterActivite(t: String) {
@@ -42,12 +44,22 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    // Récupérer les événements pour un animal
-    fun getCalendarForAnimal(idAnimal: Int) {
+    fun updateActivite(event: Calendrier) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val result = dao.getCalendar(idAnimal)
-                calendrier.value = result as List<Calendrier>
+                dao.updateActivite(event)
+                erreur.value = 2
+            } catch (e: Exception) {
+                erreur.value = 1
+            }
+        }
+    }
+
+    fun getActivite(id : Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val result = dao.getActivite(id)
+                activiteDetail.value = result
                 erreur.value = 2
             } catch (e: Exception) {
                 erreur.value = 1
@@ -66,4 +78,19 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
             }
         }
     }
+
+    fun suppAllActivity(){
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                dao.suppAllActivity()
+                erreur.value = 2
+            } catch (e: Exception) {
+                erreur.value = 1
+            }
+
+        }
+    }
 }
+
+
+

@@ -15,6 +15,7 @@ windowCore = "1.3.0"
 adaptiveAndroid = "1.0.0"
 materialIconsExtended = "1.7.6"
 navigationCompose = "2.8.5"
+material = "1.12.0"
 
 
 [libraries]
@@ -40,6 +41,7 @@ androidx-window-core = { group = "androidx.window", name = "window-core", versio
 androidx-adaptive-android = { group = "androidx.compose.material3.adaptive", name = "adaptive-android", version.ref = "adaptiveAndroid" }
 androidx-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "materialIconsExtended" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

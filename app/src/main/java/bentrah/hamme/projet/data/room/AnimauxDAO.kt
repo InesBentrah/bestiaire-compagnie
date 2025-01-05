@@ -1,6 +1,7 @@
 package bentrah.hamme.projet.data.room
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -26,5 +27,8 @@ interface AnimauxDAO {
 
     @Query("SELECT espece FROM Bestiaire")
     suspend fun getAllEspeces() : List<String>
+
+    @Query("DELETE FROM Animaux WHERE idAnimal > 0")
+    suspend fun suppAllAnimaux()
 
 }

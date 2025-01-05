@@ -1,9 +1,11 @@
 package bentrah.hamme.projet
 
+import bentrah.hamme.projet.form.ActiviteForm
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,14 +42,15 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bentrah.hamme.projet.data.service.AnimauxDBService
-
+import bentrah.hamme.projet.data.service.CalendrierDBService
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,7 +58,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProjetTheme {
-                MonAppli()
+                var tmp = isSystemInDarkTheme()
+                var theme by remember { mutableStateOf(tmp) }
+                ProjetTheme(darkTheme = theme) { MonAppli() }
             }
         }
     }
@@ -63,8 +68,8 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun topBar() = TopAppBar(
-    title = {Text("Acceuil", style = MaterialTheme.typography.displayLarge)},
+fun topBar(s : String) = TopAppBar(
+    title = {Text(s, style = MaterialTheme.typography.displayLarge)},
     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
 )
 
@@ -97,8 +102,18 @@ fun bottomBar(navController: NavHostController) = NavigationBar {
 fun AppliPortrait(){
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
     Scaffold(modifier = Modifier.fillMaxSize(),
-        topBar = { topBar() },
+        topBar = {
+                val title = when (currentRoute) {
+                    "calendar" -> "Calendrier"
+                    "settings" -> "Paramètres"
+                    else -> "Accueil"
+                }
+                topBar(title)
+        },
         bottomBar = { bottomBar(navController) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) {
@@ -117,8 +132,19 @@ annotation class AndroidEntryPoint
 @Composable
 fun AppliPaysage(){
     val snackbarHostState = remember { SnackbarHostState() }
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
     Scaffold(modifier = Modifier.fillMaxSize(),
-        topBar = { topBar() },
+        topBar = {
+            val title = when (currentRoute) {
+                "calendar" -> "Calendrier"
+                "settings" -> "Paramètres"
+                else -> "Accueil"
+            }
+            topBar(title)
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) {
         innerPadding -> Row(modifier = Modifier.padding(innerPadding)){
@@ -167,13 +193,68 @@ fun EcranAcceuil(model: AnimauxDBService= viewModel(), modifier: Modifier = Modi
 
 @Composable
 // Liste de toutes les activités à venir trier par ordre chronologique + bouton d'ajout d'une activité (avec selection d'un animal)
-fun PageActivite(modifier: Modifier = Modifier){
+fun PageActivite(model : CalendrierDBService = viewModel(), modifier: Modifier = Modifier){
+    val calendrier by model.calendrier.collectAsState(initial = emptyList())
+    val erreur = model.erreur.value
+    Column(modifier = modifier.padding(16.dp)){
+        Text("Liste des activités", style = MaterialTheme.typography.titleLarge)
+        LazyColumn {
+            items(calendrier){ event ->
+                Text(
+                    text = "${event.activite} - ${event.animal} (${event.freq} - ${event.time})",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+                IconButton(onClick = {
+                    model.supprimerEvenement(event.idEvent)
+                }) {
+                    Icon(Icons.Default.Delete, contentDescription = "Supprimer")
+                }
+            }
 
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = {
+            model.ajouterEvenement("Soins", "HEBDOMADAIRE", "10:00", "Mimi")
+        }) {
+            Text("Ajouter un nouvel animal")
+        }
+
+        when(erreur){
+            1 -> Text("Erreur lors de l'ajout de l'activité", color = Color.Red)
+            2 -> Text("Evenement ajouté avec succès", color = Color.Green)
+        }
+    }
 }
 
 @Composable
 // Page contenant la selection d'un thème + modification de la taille de l'écriture ( + activation des notifications ?)
-fun PageSettings(modifier: Modifier = Modifier){
+fun PageSettings(modifier: Modifier = Modifier, serviceE : CalendrierDBService = viewModel(), serviceA : AnimauxDBService = viewModel()){
+    var tmp = isSystemInDarkTheme()
+    var theme by remember { mutableStateOf(tmp) }
 
+    var fontSize by remember { mutableStateOf(16.sp) }
+
+    Column(modifier = modifier.padding(16.dp)){
+        Text("Thème de l'application", style = MaterialTheme.typography.titleSmall)
+        Button(onClick = { theme = !theme }){
+            val t = if(theme) "SOmbre" else "Clair"
+            Text("Changer le thème en $t")
+        }
+
+        Text("Taille de l'écriture", style = MaterialTheme.typography.titleSmall)
+        /*LazyRow{
+            Button(onClick = { fontSize = 20.sp }) { Text("Grand") }
+            Button(onClick = { fontSize = 16.sp }) { Text("Moyen") }
+            Button(onClick = { fontSize = 12.sp }) { Text("Petit") }
+        }
+        */
+        Text("Supprimer toutes les activités", style = MaterialTheme.typography.titleSmall)
+        Button(onClick = { serviceE.suppAllActivity() }){ Text("Supprimer") }
+
+        Text("Supprimer toutes les animaux", style = MaterialTheme.typography.titleSmall)
+        Button(onClick = { serviceA.suppAllAnimaux() }){ Text("Supprimer") }
+    }
 }
 
