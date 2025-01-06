@@ -19,6 +19,21 @@ class BestiaireDBService(application: Application) : AndroidViewModel(applicatio
     private val _especes = MutableStateFlow<List<Bestiaire>>(emptyList())
     val especes = _especes.asStateFlow()
 
+    init {
+        loadEspeces()
+    }
+
+    private fun loadEspeces() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val especesExistantes = dao.getAllEspeces()
+                _especes.value = especesExistantes
+                Log.d("Bestiaire", "Espèce trouvée : $especesExistantes")
+            } catch (e: Exception) {
+                Log.e("loadEspeces", "Erreur lors de la récupération des espèces", e)
+            }
+        }
+    }
     // Ajouter une espèce
     fun ajouterEspece(espece: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -34,8 +49,10 @@ class BestiaireDBService(application: Application) : AndroidViewModel(applicatio
         var especesList = emptyList<Bestiaire>()
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val espece = dao.getAllEspeces() // Récupère toutes les espèces depuis le DAO
-                especesList = espece
+                val especesExistantes = dao.getAllEspeces()
+                especesList = especesExistantes
+                Log.d("Bestiaire", "Espèce trouvé : $especesExistantes")
+
             } catch (e: Exception) {
                 Log.e("getEspeces", "Erreur lors de la récupération des espèces", e)
             }

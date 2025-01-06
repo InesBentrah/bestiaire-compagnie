@@ -31,7 +31,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -40,6 +42,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Mode
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -50,6 +53,8 @@ import coil.compose.rememberAsyncImagePainter
 import java.io.File
 import java.io.FileOutputStream
 import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class AnimalForm {
 
@@ -80,17 +85,33 @@ class AnimalForm {
             }
 
 
-            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())){
+            Column(){
                 OutlinedTextField(value = prenom, onValueChange = { prenom = it }, label = { Text("Prénom de votre compagnion") })
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(value = espece, onValueChange = { espece = it }, label = { Text("Espèce de votre copagnion")})
-                LazyVerticalGrid(columns = GridCells.Fixed(4)){
-                    itemsIndexed(bestiaire.getEspeces()) { index, BEspece  ->
-                        RadioButton(espece == BEspece.espece, onClick = { espece = BEspece.espece })
-                        Text(BEspece.espece)
+                val bestiaireViewModel: BestiaireDBService = viewModel()
+                val especes by bestiaireViewModel.especes.collectAsState(initial = emptyList())
+
+
+                LazyVerticalGrid(columns = GridCells.Fixed(4)) {
+                    itemsIndexed(especes) { index,especeItem ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally, // Centre le contenu horizontalement
+                            modifier = Modifier.padding(8.dp) // Ajoute de l'espace autour des éléments
+                        ) {
+                            RadioButton(
+                                selected = espece == especeItem.espece,
+                                onClick = { espece = especeItem.espece }
+                            )
+                            Text(
+                                text = especeItem.espece,
+                                modifier = Modifier.padding(top = 4.dp), // Espace entre le bouton et le texte
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
+
                 RadioButton(
                     selected = ("Autre" == espece),
                     onClick = {
