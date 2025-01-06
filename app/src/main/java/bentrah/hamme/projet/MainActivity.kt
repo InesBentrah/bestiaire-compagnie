@@ -5,24 +5,20 @@ import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -68,9 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.util.Log
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.Slider
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.core.app.ActivityCompat.recreate
 import androidx.navigation.NavController
 import bentrah.hamme.projet.data.room.Animaux
 import bentrah.hamme.projet.data.room.Calendrier
@@ -79,17 +74,23 @@ import bentrah.hamme.projet.data.service.BestiaireDBService
 import bentrah.hamme.projet.data.service.CalendrierDBService
 import bentrah.hamme.projet.form.ActiviteForm
 import bentrah.hamme.projet.form.AnimalForm
+import bentrah.hamme.projet.ui.theme.LargeTypography
+import bentrah.hamme.projet.ui.theme.MediumTypography
+import bentrah.hamme.projet.ui.theme.SmallTypography
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 
-private var isDarkTheme = false
+var isDarkTheme = false
+var tailleText = 2
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            ProjetTheme {
+            ProjetTheme(
+                darkTheme = isDarkTheme,
+                typography = if(tailleText == 1) SmallTypography else if(tailleText == 2) MediumTypography else LargeTypography
+            ) {
                 MonAppli()
             }
         }
@@ -518,17 +519,24 @@ fun PageSettings(modifier: Modifier = Modifier){
     var fontSize by remember { mutableStateOf(16.sp) }
 
     Column(modifier = modifier.padding(16.dp)){
-        /*
-         Text("Thème de l'application", style = MaterialTheme.typography.titleSmall)
-         Button(onClick = {
 
-         }){
-             val t = if(!isDarkTheme) "sombre" else "clair"
+        Text("Thème de l'application", style = MaterialTheme.typography.titleSmall)
+        Button(onClick = {
+            isDarkTheme = !isDarkTheme
+        }){
+            val t = if(!isDarkTheme) "sombre" else "clair"
              Text("Passer au thème $t")
-         }*/
+        }
 
-         Text("Taille de l'écriture", style = MaterialTheme.typography.titleSmall)
-
+        val sliderValeur = remember { mutableStateOf(0f) }
+        Text("Taille de l'écriture", style = MaterialTheme.typography.titleSmall)
+        Slider(
+            value = sliderValeur.value,
+            onValueChange = { sliderValeur.value = it },
+            valueRange = 0f..2f,
+            steps = 1,
+            onValueChangeFinished = { tailleText = sliderValeur.value.toInt() }
+        )
 
         Text("Supprimer toutes les activités", style = MaterialTheme.typography.titleSmall)
         Button(onClick = { serviceE.suppAllActivity() }){ Text("Supprimer") }

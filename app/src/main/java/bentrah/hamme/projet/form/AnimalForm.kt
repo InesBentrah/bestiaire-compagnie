@@ -2,7 +2,6 @@ package bentrah.hamme.projet.form
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.layout.Column
@@ -34,22 +33,23 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Mode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import bentrah.hamme.projet.R
-import coil.ImageLoader
 import coil.compose.rememberAsyncImagePainter
-import coil.request.ImageRequest
 import java.io.File
 import java.io.FileOutputStream
+import androidx.compose.material3.RadioButton
 
 class AnimalForm {
 
@@ -59,6 +59,7 @@ class AnimalForm {
             var espece by remember { mutableStateOf(e) }
             var prenom by remember { mutableStateOf(p) }
             var photo by remember { mutableStateOf(f) }
+            var nvEspece by remember { mutableStateOf(false) }
             val context = LocalContext.current
 
             val choixPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -84,6 +85,21 @@ class AnimalForm {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(value = espece, onValueChange = { espece = it }, label = { Text("Espèce de votre copagnion")})
+                LazyVerticalGrid(columns = GridCells.Fixed(4)){
+                    itemsIndexed(bestiaire.getEspeces()) { index, BEspece  ->
+                        RadioButton(espece == BEspece.espece, onClick = { espece = BEspece.espece })
+                        Text(BEspece.espece)
+                    }
+                }
+                RadioButton(
+                    selected = ("Autre" == espece),
+                    onClick = {
+                        espece = "Autre"
+                        nvEspece = true
+                    }
+                )
+                Text("Autre")
+                if(nvEspece) OutlinedTextField(value = espece, onValueChange = { espece = it }, label = { Text("Nouvelle espèce")})
                 Spacer(modifier = Modifier.height(8.dp))
 
                 IconButton(onClick = {
@@ -107,6 +123,7 @@ class AnimalForm {
                 IconButton(modifier = Modifier.weight(0.3f), onClick = {
                     if(espece.isNotEmpty() && prenom.isNotEmpty()){
                         if(modifier) {
+                            if(nvEspece) bestiaire.verifierEtAjouterEspece(espece)
                             val tmp = Animaux(idAnimal = idA,espece=espece,prenom= prenom,photo= photo)
                             service.updateAnimal(tmp)
                             onClose()
