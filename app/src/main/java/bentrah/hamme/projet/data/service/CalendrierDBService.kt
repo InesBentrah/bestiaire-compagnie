@@ -87,6 +87,11 @@ class CalendrierDBService(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 dao.suppActivite(id)
+                calendrier = dao.getAllCanlendar()
+                val currentPrenom = calendrierAnimal.value.firstOrNull()?.animal
+                if (currentPrenom != null) {
+                    calendrierAnimal.value = dao.getCalendar(currentPrenom)
+                }
                 erreur.value = 2
             } catch (e: Exception) {
                 erreur.value = 1
