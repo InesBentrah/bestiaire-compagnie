@@ -30,5 +30,16 @@ val Typography = Typography(
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp
     )
+)
 
+val SmallTypography = Typography(
+   TextStyle(fontSize = 16.sp)
+)
+
+val MediumTypography = Typography(
+    TextStyle(fontSize = 24.sp)
+)
+
+val LargeTypography = Typography(
+   TextStyle(fontSize = 32.sp)
 )

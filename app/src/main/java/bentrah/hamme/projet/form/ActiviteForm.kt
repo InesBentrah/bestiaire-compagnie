@@ -81,6 +81,7 @@ class ActiviteForm {
             var time by remember { mutableStateOf(t) }
             var animal by remember { mutableStateOf(animal) }
 
+
             Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())){
                 OutlinedTextField(value = activity, onValueChange = { activity = it }, label = { Text("Nom de l'activité") })
                 Spacer(modifier = Modifier.height(8.dp))
