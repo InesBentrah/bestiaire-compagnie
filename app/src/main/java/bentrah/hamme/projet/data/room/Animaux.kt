@@ -19,7 +19,7 @@ data class Animaux(
     @PrimaryKey (autoGenerate = true) val idAnimal : Int = 0,
     val espece : String,
     val prenom : String,
-    val photo : Int? = null
+    val photo : String?
 ){
-    constructor() : this(-1,"", "")
+    constructor() : this(-1,"", "", "")
 }

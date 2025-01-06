@@ -23,7 +23,7 @@ interface CalendrierDAO {
 
 
     @Query("SELECT * FROM Calendrier WHERE animal = :prenom")
-    fun  getCalendar(prenom : String): List<Calendrier>
+    fun getCalendar(prenom : String): List<Calendrier>
 
     @Update
     suspend fun updateActivite(event : Calendrier)
