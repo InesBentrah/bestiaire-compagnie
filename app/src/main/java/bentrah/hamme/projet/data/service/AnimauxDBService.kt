@@ -27,8 +27,7 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
     var animalDetail = mutableStateOf<Animaux?>(null)
 
     // Ajouter un animal à la base de données
-    fun ajouterAnimal(espece: String, prenom: String, photo: Int?) {
-        val validPhoto = photo ?: R.drawable.animaux
+    fun ajouterAnimal(espece: String, prenom: String, photo: String?) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Récupérer toutes les espèces existantes
@@ -37,11 +36,11 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
                 // Vérifier si l'espèce existe
                 if (especesExistantes.contains(espece) && existingAnimal == null) {
                     Log.d("Animaux", "Espèce trouvé : $espece")
-                    val animal = Animaux(espece = espece, prenom = prenom, photo = validPhoto)
+                    val animal = Animaux(espece = espece, prenom = prenom, photo = photo)
                     dao.addNewAnimal(animal)
-                    calendrierDAO.addEvent(Calendrier(0,"donner a manger","QUOTIDIEN","12::00",prenom))
+                    calendrierDAO.addEvent(Calendrier(0,"donner a manger","QUOTIDIEN","12:00",prenom))
                     if(espece=="Chien"){
-                        calendrierDAO.addEvent(Calendrier(0,"promener","QUOTIDIEN","12::00",prenom))
+                        calendrierDAO.addEvent(Calendrier(0,"promener","QUOTIDIEN","12:00",prenom))
                     }
                     Log.d("Animaux", "Animal ajouté : $animal")
                 } else {
@@ -57,6 +56,16 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
     fun updateAnimal(animal: Animaux) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val oldAnimal = dao.getAnimal(null,animal.idAnimal)
+                val calendrierEntries = oldAnimal?.let { calendrierDAO.getCalendar(it.prenom) }
+
+                // Étape 2 : Mettre à jour le prénom dans le calendrier
+                if (calendrierEntries != null) {
+                    calendrierEntries.forEach { event ->
+                        val updatedEvent = event.copy(animal = animal.prenom)
+                        calendrierDAO.updateActivite(updatedEvent)
+                    }
+                }
                 dao.updateAnimal(animal)
                 erreur.value = 2
             } catch (e: Exception) {
@@ -109,6 +118,7 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 dao.suppAnimal(id)
+                calendrierDAO.suppAllActivity()
                 erreur.value = 2
             } catch (e: Exception) {
                 erreur.value = 1
@@ -120,6 +130,7 @@ class AnimauxDBService(application: Application) : AndroidViewModel(application)
         viewModelScope.launch(Dispatchers.IO){
             try {
                 dao.suppAllAnimaux()
+                calendrierDAO.suppAllActivity()
                 erreur.value = 2
             } catch (e : Exception){
                 erreur.value = 1

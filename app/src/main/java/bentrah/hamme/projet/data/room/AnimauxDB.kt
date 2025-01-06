@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import bentrah.hamme.projet.data.room.Bestiaire
 
-@Database(entities = [Animaux::class, Bestiaire::class], version = 10)
+@Database(entities = [Animaux::class, Bestiaire::class], version = 11)
 abstract class AnimauxDB : RoomDatabase() {
     abstract fun animauxDAO() : AnimauxDAO
 

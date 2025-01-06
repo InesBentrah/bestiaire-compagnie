@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import android.util.Log
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.core.app.ActivityCompat.recreate
 import androidx.navigation.NavController
 import bentrah.hamme.projet.data.room.Animaux
@@ -114,12 +115,6 @@ fun MonAppli(windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().wind
         bestiaireViewModel.verifierEtAjouterEspece("Lapin")
         bestiaireViewModel.verifierEtAjouterEspece("Poisson")
         bestiaireViewModel.verifierEtAjouterEspece("Hamstère")
-
-        animauxViewModel.ajouterAnimal("Chat", "Mimi", R.drawable.mimi)
-        animauxViewModel.ajouterAnimal("Chien", "Ralf", null)
-        animauxViewModel.ajouterAnimal("Chat", "Ikky", R.drawable.ikky)
-        animauxViewModel.ajouterAnimal("Chien", "Swing", R.drawable.swing)
-        animauxViewModel.ajouterAnimal("Lapin", "Sprite", R.drawable.sprite)
     }
     AppliPortrait()
 }
@@ -317,28 +312,7 @@ fun EcranAccueil(navController: NavController) {
         }
     }
 }
-/*
-@Composable
-fun AjouterAnimalScreen(navController: NavController) {
-    val animauxViewModel: AnimauxDBService = viewModel()
-    AnimalForm(
-        onSubmit = { espece, prenom, photo ->
-            animauxViewModel.ajouterAnimal(espece, prenom, photo)
-            navController.popBackStack()
-        }
-    )
-}
 
-@Composable
-fun EditerActiviteScreen(navController: NavController) {
-    val animauxViewModel: AnimauxDBService = viewModel()
-    ActiviteForm(
-        onSubmit = { espece, prenom, photo ->
-            animauxViewModel.ajouterAnimal(espece, prenom, photo)
-            navController.popBackStack()
-        }
-    )
-}*/
 @Composable
 fun FicheAnimalScreen(animalId: String, navController: NavController) {
     val animauxViewModel: AnimauxDBService = viewModel()
@@ -421,9 +395,9 @@ fun AfficherPhotoAnimalPetite(photoURI: String?) {
         painter = painter,
         contentDescription = "Photo de l'animal",
         modifier = Modifier
-            .size(128.dp)
-            .clip(CircleShape)
-            .border(2.dp, Color.Gray, CircleShape),
+            .size(70.dp)
+            .clip(RectangleShape)
+            .border(2.dp, Color.Gray, RectangleShape),
         contentScale = ContentScale.Crop
     )
 }
@@ -525,12 +499,7 @@ fun PageActivite(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = { isFormVisible.value = true }) {
-                    Text("Ajouter une nouvelle activité")
-                }
-
+                
                 when (erreur) {
                     1 -> Text("Erreur lors de l'ajout de l'activité", color = Color.Red)
                     2 -> Text("Événement ajouté avec succès", color = Color.Green)
@@ -549,20 +518,17 @@ fun PageSettings(modifier: Modifier = Modifier){
     var fontSize by remember { mutableStateOf(16.sp) }
 
     Column(modifier = modifier.padding(16.dp)){
+        /*
          Text("Thème de l'application", style = MaterialTheme.typography.titleSmall)
          Button(onClick = {
 
          }){
              val t = if(!isDarkTheme) "sombre" else "clair"
              Text("Passer au thème $t")
-         }
+         }*/
 
          Text("Taille de l'écriture", style = MaterialTheme.typography.titleSmall)
-         /*LazyRow{
-             Button(onClick = { fontSize = 20.sp }) { Text("Grand") }
-             Button(onClick = { fontSize = 16.sp }) { Text("Moyen") }
-             Button(onClick = { fontSize = 12.sp }) { Text("Petit") }
-         }*/
+
 
         Text("Supprimer toutes les activités", style = MaterialTheme.typography.titleSmall)
         Button(onClick = { serviceE.suppAllActivity() }){ Text("Supprimer") }

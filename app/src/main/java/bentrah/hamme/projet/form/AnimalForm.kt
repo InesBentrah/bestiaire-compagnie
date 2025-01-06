@@ -1,6 +1,10 @@
 package bentrah.hamme.projet.form
 
 import android.app.Activity
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -28,15 +32,24 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Mode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import bentrah.hamme.projet.R
+import coil.ImageLoader
 import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
+import java.io.File
+import java.io.FileOutputStream
 
 class AnimalForm {
 
@@ -46,12 +59,27 @@ class AnimalForm {
             var espece by remember { mutableStateOf(e) }
             var prenom by remember { mutableStateOf(p) }
             var photo by remember { mutableStateOf(f) }
+            val context = LocalContext.current
 
             val choixPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                if (uri != null) photo = uri.toString()
+                if (uri != null) {
+                    val photoPath = savePhoto(
+                        context = context,
+                        uri = uri,
+                        fileName = "animal_${System.currentTimeMillis()}.jpg"
+                    )
+                    if (photoPath != null) {
+                        photo = photoPath // Stocker le chemin sauvegardé dans la base de données
+                    } else {
+                        Log.e("PhotoPicker", "Erreur lors de la sauvegarde de la photo")
+                    }
+                } else {
+                    Log.e("PhotoPicker", "Aucune photo sélectionnée")
+                }
             }
 
-            Column{
+
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())){
                 OutlinedTextField(value = prenom, onValueChange = { prenom = it }, label = { Text("Prénom de votre compagnion") })
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -62,17 +90,31 @@ class AnimalForm {
                     choixPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }) { Icon(Icons.Default.Mode, "Modifier")}
 
+                if (!photo.isNullOrEmpty()) {
+                    Image(
+                        painter = rememberAsyncImagePainter(photo),
+                        contentDescription = "Aperçu de la photo",
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .border(2.dp, Color.Gray, CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+
+
                 Spacer(modifier = Modifier.height(8.dp))
                 IconButton(modifier = Modifier.weight(0.3f), onClick = {
                     if(espece.isNotEmpty() && prenom.isNotEmpty()){
                         if(modifier) {
-                            val tmp = Animaux(idAnimal = idA,espece=espece,prenom= prenom,photo= null)
+                            val tmp = Animaux(idAnimal = idA,espece=espece,prenom= prenom,photo= photo)
                             service.updateAnimal(tmp)
                             onClose()
                         }
                         else {
                             bestiaire.verifierEtAjouterEspece(espece)
-                            service.ajouterAnimal(espece, prenom, null)
+                            service.ajouterAnimal(espece, prenom, photo)
+
                             onClose()
 
                         }
@@ -88,29 +130,50 @@ class AnimalForm {
 
     @Composable
     fun AfficherPhotoAnimal(photoURI: String?) {
-        if (!photoURI.isNullOrEmpty()) {
-            var painter = rememberAsyncImagePainter(model = photoURI)
+        if (!photoURI.isNullOrEmpty() && File(photoURI).exists()) {
             Image(
-                painter = painter,
+                painter = rememberAsyncImagePainter(photoURI),
                 contentDescription = "Photo de l'animal",
                 modifier = Modifier
-                    .size(128.dp)
-                    .clip(CircleShape) // Image circulaire
-                    .border(2.dp, Color.Gray, CircleShape),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            // Afficher une image par défaut si aucune photo n'est disponible
-            Image(
-                painter = painterResource(id = R.drawable.animaux), // Remplacez par votre image par défaut
-                contentDescription = "Photo par défaut",
-                modifier = Modifier
-                    .size(128.dp)
+                    .size(100.dp)
                     .clip(CircleShape)
                     .border(2.dp, Color.Gray, CircleShape),
                 contentScale = ContentScale.Crop
             )
+        } else {
+            // Image par défaut si aucune photo n'est disponible
+            Image(
+                painter = painterResource(id = R.drawable.animaux),
+                contentDescription = "Image par défaut",
+                modifier = Modifier
+                    .size(100.dp)
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop
+            )
+        }
+
+    }
+
+
+
+    fun savePhoto(context: Context, uri: Uri, fileName: String): String? {
+        return try {
+            val inputStream = context.contentResolver.openInputStream(uri)
+            val file = File(context.filesDir, fileName)
+            val outputStream = FileOutputStream(file)
+
+            inputStream?.use { input ->
+                outputStream.use { output ->
+                    input.copyTo(output)
+                }
+            }
+            file.absolutePath // Retourne le chemin du fichier sauvegardé
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null // Retourne null si une erreur survient
         }
     }
+
+
 }
 
