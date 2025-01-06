@@ -519,7 +519,7 @@ fun PageSettings(modifier: Modifier = Modifier){
     var fontSize by remember { mutableStateOf(16.sp) }
 
     Column(modifier = modifier.padding(16.dp)){
-
+        /*
         Text("Thème de l'application", style = MaterialTheme.typography.titleSmall)
         Button(onClick = {
             isDarkTheme = !isDarkTheme
@@ -536,7 +536,7 @@ fun PageSettings(modifier: Modifier = Modifier){
             valueRange = 0f..2f,
             steps = 1,
             onValueChangeFinished = { tailleText = sliderValeur.value.toInt() }
-        )
+        )*/
 
         Text("Supprimer toutes les activités", style = MaterialTheme.typography.titleSmall)
         Button(onClick = { serviceE.suppAllActivity() }){ Text("Supprimer") }
